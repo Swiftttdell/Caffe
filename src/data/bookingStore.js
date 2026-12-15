@@ -7,7 +7,6 @@ export const BOOKING_STATUSES = [
 ]
 
 const STORAGE_KEY = 'cheznous-dashboard-data-v1'
-const SESSION_KEY = 'cheznous-admin-session'
 const EMPTY_STORE = {
   bookings: [],
   orders: [],
@@ -93,43 +92,48 @@ function localDateValue() {
 }
 
 export async function adminLogin(username, password) {
-  const configuredUsername = import.meta.env.VITE_ADMIN_USERNAME
-  const configuredPassword = import.meta.env.VITE_ADMIN_PASSWORD
-  if (!configuredUsername || !configuredPassword) {
-    throw new Error('Atur VITE_ADMIN_USERNAME dan VITE_ADMIN_PASSWORD di file .env.')
-  }
-  if (username !== configuredUsername || password !== configuredPassword) {
-    throw new Error('Username atau password admin salah.')
-  }
-  try {
-    sessionStorage.setItem(SESSION_KEY, username)
-  } catch {
-    throw new Error('Sesi tidak dapat disimpan di browser.')
-  }
-  return { username }
+  return adminApiRequest('/api/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
+  })
 }
 
 export async function checkAdminSession() {
-  let username
-  try {
-    username = sessionStorage.getItem(SESSION_KEY)
-  } catch {
-    throw new Error('Sesi admin tidak dapat diperiksa di browser.')
-  }
-  if (!username) {
-    const error = new Error('Sesi admin tidak valid.')
-    error.status = 401
-    throw error
-  }
-  return { username }
+  return adminApiRequest('/api/admin/session')
 }
 
 export async function adminLogout() {
+  return adminApiRequest('/api/admin/logout', { method: 'POST' })
+}
+
+async function adminApiRequest(path, options = {}) {
+  let response
   try {
-    sessionStorage.removeItem(SESSION_KEY)
+    response = await fetch(path, {
+      ...options,
+      credentials: 'same-origin',
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...options.headers,
+      },
+    })
   } catch {
-    throw new Error('Sesi admin gagal ditutup di browser.')
+    throw new Error('Server admin tidak dapat dijangkau. Jalankan kembali npm run dev.')
   }
+
+  let result
+  try {
+    result = await response.json()
+  } catch {
+    throw new Error('Respons server admin tidak valid.')
+  }
+
+  if (!response.ok) {
+    const error = new Error(result.error || 'Permintaan admin gagal.')
+    error.status = response.status
+    throw error
+  }
+  return result
 }
 
 export async function addBooking(booking) {
