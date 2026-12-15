@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { formatPrice } from '../data/menuData'
-import { CheckCircle2, ChevronRight, CreditCard, Banknote, QrCode, ArrowLeft, ShoppingBag, ClipboardList, Clock, Utensils, Dices, Copy, Check, Printer, Coffee } from 'lucide-react'
+import { createOrder } from '../data/bookingStore'
+import { CheckCircle2, ChevronRight, CreditCard, Banknote, QrCode, ArrowLeft, ShoppingBag, ClipboardList, Clock, Utensils, Dices, Copy, Check } from 'lucide-react'
 import './Checkout.css'
 
 const PAYMENT_METHODS = [
@@ -19,11 +20,11 @@ const BANK_ACCOUNTS = [
 ]
 
 function genOrderId() {
-  return 'LKA-' + Math.floor(Date.now() / 1000).toString().slice(-6).toUpperCase()
+  return `LKA-${Math.floor(Date.now() / 1000).toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
 }
 
 export default function Checkout() {
-  const { items, totalPrice, orderNote, clearCart } = useCart()
+  const { items, totalPrice, clearCart } = useCart()
   const navigate = useNavigate()
 
   const [step, setStep]                 = useState(1) // 1=form, 2=confirm, 3=success
@@ -31,8 +32,10 @@ export default function Checkout() {
   const [selectedBank, setSelectedBank] = useState('BCA')
   const [copiedIndex, setCopiedIndex]   = useState(null)
   const [orderId]                       = useState(genOrderId)
-  const [form, setForm]                 = useState({ name: '', table: '', phone: '', note: orderNote })
+  const [form, setForm]                 = useState({ name: '', table: '', email: '', phone: '', note: '' })
   const [errors, setErrors]             = useState({})
+  const [orderError, setOrderError]     = useState('')
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false)
   
   const [completedOrder, setCompletedOrder] = useState(null)
 
@@ -45,6 +48,11 @@ export default function Checkout() {
     const errs = {}
     if (!form.name.trim())  errs.name  = 'Nama wajib diisi'
     if (!form.table.trim()) errs.table = 'Nomor meja wajib diisi'
+    if (!form.email.trim()) {
+      errs.email = 'Email wajib diisi'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      errs.email = 'Format email tidak valid'
+    }
     return errs
   }
 
@@ -55,26 +63,40 @@ export default function Checkout() {
     setStep(2)
   }
 
-  const handleConfirm = () => {
-    setCompletedOrder({
-      items: [...items],
-      totalPrice,
-      paymentLabel: PAYMENT_METHODS.find(m => m.id === payment)?.label,
-      form: { ...form },
-      date: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
-    })
-    setStep(3)
-    clearCart()
+  const handleConfirm = async () => {
+    setIsSubmittingOrder(true)
+    setOrderError('')
+    try {
+      const savedOrder = await createOrder({
+        id: orderId,
+        name: form.name.trim(),
+        table: form.table.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        note: form.note.trim(),
+        paymentMethod: payment,
+        items: items.map(item => ({ id: item.id, name: item.name, price: item.price, qty: item.qty })),
+        totalAmount: totalPrice,
+      })
+      setCompletedOrder({
+        id: savedOrder.id,
+        paymentLabel: PAYMENT_METHODS.find(m => m.id === payment)?.label,
+        name: form.name.trim(),
+        table: form.table.trim(),
+      })
+      setStep(3)
+      clearCart()
+    } catch (error) {
+      setOrderError(error.message || 'Pesanan gagal dikirim. Coba lagi.')
+    } finally {
+      setIsSubmittingOrder(false)
+    }
   }
 
   const copyToClipboard = (text, idx) => {
     navigator.clipboard.writeText(text)
     setCopiedIndex(idx)
     setTimeout(() => setCopiedIndex(null), 2000)
-  }
-
-  const handlePrintReceipt = () => {
-    window.print()
   }
 
   if (items.length === 0 && step !== 3) {
@@ -96,7 +118,7 @@ export default function Checkout() {
 
         {/* ─── STEP INDICATOR ─── */}
         {step < 3 && (
-          <div className="checkout-steps no-print">
+          <div className="checkout-steps">
             {['Detail Pesanan', 'Konfirmasi', 'Selesai'].map((label, i) => (
               <div key={i} className={`checkout-step ${step > i ? 'done' : ''} ${step === i + 1 ? 'active' : ''}`}>
                 <div className="checkout-step__dot">{step > i ? <CheckCircle2 size={14} /> : i + 1}</div>
@@ -137,13 +159,21 @@ export default function Checkout() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" htmlFor="co-note">Catatan Khusus</label>
+                  <label className="form-label" htmlFor="co-email">Email *</label>
+                  <input id="co-email" name="email" className={`form-input ${errors.email ? 'form-input--error' : ''}`}
+                    type="email" autoComplete="email" placeholder="nama@email.com"
+                    value={form.email} onChange={handleChange} />
+                  {errors.email && <span className="form-error">{errors.email}</span>}
+                </div>
+
+                <div className="form-group checkout-form__group--wide">
+                  <label className="form-label" htmlFor="co-note">Keterangan Pesanan</label>
                   <textarea id="co-note" name="note" className="form-input" rows={3}
                     placeholder="Contoh: tidak pakai kecap, extra sambal..." value={form.note} onChange={handleChange} />
                 </div>
 
                 {/* Payment method */}
-                <div className="form-group">
+                <div className="form-group checkout-form__group--wide">
                   <label className="form-label">Metode Pembayaran</label>
                   <div className="payment-methods">
                     {PAYMENT_METHODS.map(m => (
@@ -161,7 +191,7 @@ export default function Checkout() {
                   </div>
                 </div>
 
-                <button id="checkout-next-btn" type="submit" className="btn btn-primary btn-lg" style={{ width: '100%' }}>
+                <button id="checkout-next-btn" type="submit" className="btn btn-primary btn-lg checkout-form__submit">
                   Review Pesanan <ChevronRight size={18} />
                 </button>
               </form>
@@ -201,8 +231,9 @@ export default function Checkout() {
             <div className="confirm-info">
               <div className="confirm-row"><span>Nama</span><strong>{form.name}</strong></div>
               <div className="confirm-row"><span>No. Meja</span><strong>{form.table}</strong></div>
+              {form.email && <div className="confirm-row"><span>Email</span><strong>{form.email}</strong></div>}
               {form.phone && <div className="confirm-row"><span>WhatsApp</span><strong>{form.phone}</strong></div>}
-              {form.note  && <div className="confirm-row"><span>Catatan</span><strong>{form.note}</strong></div>}
+              {form.note && <div className="confirm-row"><span>Keterangan Pesanan</span><strong>{form.note}</strong></div>}
               <div className="confirm-row"><span>Pembayaran</span>
                 <strong>{PAYMENT_METHODS.find(m => m.id === payment)?.label}</strong>
               </div>
@@ -255,7 +286,7 @@ export default function Checkout() {
               </div>
             )}
 
-            {/* ─── Rincian QRIS ─── */}
+            {/* Payment confirmation happens at the cashier; this is not a payment-gateway QR. */}
             {payment === 'qris' && (
               <div 
                 className="qris-payment-box" 
@@ -273,14 +304,10 @@ export default function Checkout() {
                   boxSizing: 'border-box'
                 }}
               >
-                <p style={{ marginBottom: '0.75rem', fontWeight: 600, fontSize: '0.9rem' }}>Scan QRIS di bawah ini:</p>
-                <img 
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=LOKA-${orderId}-${totalPrice}`} 
-                  alt="QRIS Payment" 
-                  style={{ borderRadius: '8px', background: '#fff', padding: '8px', display: 'block' }} 
-                />
-                <p style={{ fontSize: '0.8rem', color: 'var(--clr-text-dim)', marginTop: '0.75rem', maxWidth: '280px' }}>
-                  Bisa menggunakan GoPay, OVO, Dana, ShopeePay, BCA Mobile, atau Mobile Banking lainnya.
+                <QrCode size={34} aria-hidden="true" />
+                <p style={{ margin: '0.75rem 0 0', fontWeight: 600, fontSize: '0.9rem' }}>Minta QRIS resmi kepada kasir.</p>
+                <p style={{ fontSize: '0.8rem', color: 'var(--clr-text-dim)', marginTop: '0.5rem', maxWidth: '280px' }}>
+                  Pesanan dan pemasukan baru tercatat lunas setelah pembayaran diverifikasi oleh kasir/admin.
                 </p>
               </div>
             )}
@@ -303,95 +330,42 @@ export default function Checkout() {
               <span>Total Pembayaran</span>
               <span className="confirm-total__amount">{formatPrice(totalPrice)}</span>
             </div>
+            {orderError && <p className="form-error" role="alert">{orderError}</p>}
             <div className="confirm-actions">
               <button className="btn btn-secondary" onClick={() => setStep(1)}>
                 <ArrowLeft size={16} /> Edit
               </button>
-              <button id="confirm-order-btn" className="btn btn-primary btn-lg" onClick={handleConfirm}>
-                <CheckCircle2 size={18} /> Konfirmasi
+              <button id="confirm-order-btn" className="btn btn-primary btn-lg" onClick={handleConfirm} disabled={isSubmittingOrder}>
+                <CheckCircle2 size={18} /> {isSubmittingOrder ? 'Mengirim...' : 'Konfirmasi'}
               </button>
             </div>
           </div>
         )}
 
-        {/* ─── STEP 3: SUCCESS & STRUK CETAK ELEGAN ─── */}
+        {/* ─── STEP 3: SUCCESS ─── */}
         {step === 3 && completedOrder && (
           <div className="checkout-success">
-            <div className="no-print" style={{ width: '100%', textAlign: 'center' }}>
+            <div style={{ width: '100%', textAlign: 'center' }}>
               <div className="success-icon"><CheckCircle2 size={48} color="var(--clr-primary)" /></div>
               <h2>Pesanan <span className="gradient-text">Diterima!</span></h2>
               <p style={{ fontSize: '0.9rem', color: 'var(--clr-text-muted)' }}>
-                Terima kasih, <strong>{completedOrder.form.name}</strong>! Pesananmu sedang diproses.
+                Terima kasih, <strong>{completedOrder.name}</strong>! Pesananmu sedang diproses.
               </p>
+              <p className="checkout-payment-pending">Pembayaran akan dicatat setelah kasir/admin mengonfirmasi bahwa pembayaran sudah diterima.</p>
               
               <div className="success-order-id glass-card" style={{ marginBlock: '1rem' }}>
                 <p className="success-order-label">ORDER ID</p>
-                <p className="success-order-number">{orderId}</p>
+                <p className="success-order-number">{completedOrder.id}</p>
               </div>
 
               <div className="success-info glass-card">
-                <p><ClipboardList size={16} /> Pesanan dikirim ke <strong>Meja {completedOrder.form.table}</strong></p>
+                <p><ClipboardList size={16} /> Pesanan dikirim ke <strong>Meja {completedOrder.table}</strong></p>
                 <p><CreditCard size={16} /> Pembayaran via <strong>{completedOrder.paymentLabel}</strong></p>
                 <p><Clock size={16} /> Estimasi waktu: <strong>10–15 menit</strong></p>
               </div>
             </div>
 
-            {/* ─── STRUK CASUAL & ELEGAN DENGAN LOGO ─── */}
-            <div className="printable-receipt">
-              <div className="receipt-header">
-                <div className="receipt-logo">
-                  <Coffee size={18} /> LOKA CAFE
-                </div>
-                <div className="receipt-address">Jl. ChezNous No. 01</div>
-                <div className="receipt-address">Telp: 0812-3456-7890</div>
-              </div>
-
-              <div className="receipt-divider" />
-
-              <div className="receipt-meta">
-                <div className="receipt-meta-row"><span>ID:</span><span>{orderId}</span></div>
-                <div className="receipt-meta-row"><span>Tgl:</span><span>{completedOrder.date}</span></div>
-                <div className="receipt-meta-row"><span>Pelanggan:</span><span>{completedOrder.form.name}</span></div>
-                <div className="receipt-meta-row"><span>Meja:</span><span>{completedOrder.form.table}</span></div>
-                <div className="receipt-meta-row"><span>Bayar:</span><span>{completedOrder.paymentLabel}</span></div>
-              </div>
-
-              <div className="receipt-divider" />
-
-              <div className="receipt-items">
-                {completedOrder.items.map(item => (
-                  <div key={item.id} className="receipt-item-row">
-                    <div className="receipt-item-info">
-                      <span className="receipt-item-title">{item.name}</span>
-                      <span className="receipt-item-qty">{item.qty} x {formatPrice(item.price)}</span>
-                    </div>
-                    <span className="receipt-item-price">{formatPrice(item.price * item.qty)}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="receipt-divider" />
-
-              <div className="receipt-totals">
-                <div className="receipt-total-row">
-                  <span>TOTAL</span>
-                  <span>{formatPrice(completedOrder.totalPrice)}</span>
-                </div>
-              </div>
-
-              <div className="receipt-divider" />
-
-              <div className="receipt-footer">
-                <p style={{ fontWeight: 700, margin: 0, color: '#0f172a' }}>-- Terima Kasih --</p>
-                <p style={{ margin: '2px 0 0 0' }}>Selamat Menikmati!</p>
-              </div>
-            </div>
-
-            {/* Tombol Navigasi & Cetak */}
-            <div className="success-actions no-print">
-              <button className="btn btn-secondary" onClick={handlePrintReceipt}>
-                <Printer size={16} /> Cetak Struk
-              </button>
+            <div className="success-actions">
               <button className="btn btn-secondary" onClick={() => navigate('/menu')}>Pesan Lagi</button>
               <button className="btn btn-primary" onClick={() => navigate('/')}>Home</button>
             </div>

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useCart } from '../context/CartContext'
 import {
-  FOOD_ITEMS, DRINK_NON_COFFEE, DRINK_COFFEE, PLAY_PACKAGES, formatPrice
+  ALL_MENU, applyCatalogOverrides, formatPrice
 } from '../data/menuData'
+import { getCatalogOverrides } from '../data/bookingStore'
 import { ShoppingCart, Search, Filter, Utensils, Coffee, CupSoda, Dices, Clock, Plus, Minus, Check } from 'lucide-react'
 import './Menu.css'
 
@@ -12,13 +13,6 @@ const TABS = [
   { id: 'non-coffee', label: 'Non-Coffee', icon: <CupSoda size={16} /> },
   { id: 'coffee',     label: 'Coffee & Signature', icon: <Coffee size={16} /> },
   { id: 'play',       label: 'Paket Main', icon: <Dices size={16} /> },
-]
-
-const ALL = [
-  ...FOOD_ITEMS,
-  ...DRINK_NON_COFFEE,
-  ...DRINK_COFFEE,
-  ...PLAY_PACKAGES,
 ]
 
 function ItemCard({ item, cartQuantity, onIncrease, onDecrease }) {
@@ -96,14 +90,21 @@ function ItemCard({ item, cartQuantity, onIncrease, onDecrease }) {
 }
 
 export default function Menu() {
-  const { cartItems, addItem, removeItem } = useCart()
+  const { items: cartItems, addItem, removeItem } = useCart()
+  const [allItems, setAllItems] = useState(ALL_MENU)
   const [activeTab, setActiveTab] = useState('all')
   const [search, setSearch]       = useState('')
   const [toastMessage, setToastMessage] = useState('')
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
 
-  const filtered = ALL.filter(item => {
+  useEffect(() => {
+    getCatalogOverrides()
+      .then(({ menu }) => setAllItems(applyCatalogOverrides(ALL_MENU, menu)))
+      .catch(error => console.error('Katalog menu tidak dapat diperbarui:', error))
+  }, [])
+
+  const filtered = allItems.filter(item => {
     const matchTab    = activeTab === 'all' || item.category === activeTab
     const matchSearch = item.name.toLowerCase().includes(search.toLowerCase())
     return matchTab && matchSearch
@@ -130,7 +131,7 @@ export default function Menu() {
   const getItemQuantity = (itemId) => {
     if (!cartItems) return 0
     const found = cartItems.find(i => i.id === itemId)
-    return found ? found.quantity || 1 : 0
+    return found ? found.qty : 0
   }
 
   return (

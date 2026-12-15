@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import './CartDrawer.css'
 
 export default function CartDrawer() {
-  const { items, isOpen, closeCart, removeItem, updateQty, totalPrice, orderNote, setNote } = useCart()
+  const { items, isOpen, closeCart, removeItem, updateQty, totalPrice } = useCart()
   const navigate = useNavigate()
   const overlayRef = useRef(null)
 
@@ -107,18 +107,6 @@ export default function CartDrawer() {
                 </li>
               ))}
             </ul>
-
-            {/* Note */}
-            <div className="cart-drawer__note">
-              <label className="form-label">Catatan Pesanan</label>
-              <textarea
-                className="form-input cart-note-input"
-                placeholder="Contoh: tidak pakai pedas, tambah es..."
-                value={orderNote}
-                onChange={e => setNote(e.target.value)}
-                rows={3}
-              />
-            </div>
           </div>
         )}
 

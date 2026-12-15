@@ -3,36 +3,37 @@
 // ============================================
 
 import { Star, Sparkles } from 'lucide-react';
+import { MENU_CATALOG } from './menuCatalog.js';
 
-import imgBakso from '../assets/img/Bakso ala loka.jpg';
-import imgNasiGoreng from '../assets/img/Nasi Goreng Loka.jpg';
-import imgMixPlatter from '../assets/img/Mix Platter.jpg';
-import imgSeblak from '../assets/img/Seblak ala loka.jpg';
-import imgMieNyemek from '../assets/img/Mie Nyemek.jpg';
-import imgPisang from '../assets/img/Pisang Goreng Sambal.jpg';
-import imgMieInstan from '../assets/img/Mie Instan ala loka.jpg';
+import imgBakso from '../assets/img/Bakso ala loka.webp';
+import imgNasiGoreng from '../assets/img/Nasi Goreng Loka.webp';
+import imgMixPlatter from '../assets/img/Mix Platter.webp';
+import imgSeblak from '../assets/img/Seblak ala loka.webp';
+import imgMieNyemek from '../assets/img/Mie Nyemek.webp';
+import imgPisang from '../assets/img/Pisang Goreng Sambal.webp';
+import imgMieInstan from '../assets/img/Mie Instan ala loka.webp';
 
-import imgJuiceAlpukat from '../assets/img/Juice Alpukat.jpg';
-import imgLokacitrus from '../assets/img/Lokalcitrus.jpg';
-import imgLokamilk from '../assets/img/Lokamilk.jpg';
-import imgLokaOrange from '../assets/img/Lokaorange.jpg';
-import imgAirMineral from '../assets/img/Air Mineral.jpg';
+import imgJuiceAlpukat from '../assets/img/Juice Alpukat.webp';
+import imgLokacitrus from '../assets/img/Lokalcitrus.webp';
+import imgLokamilk from '../assets/img/Lokamilk.webp';
+import imgLokaOrange from '../assets/img/Lokaorange.webp';
+import imgAirMineral from '../assets/img/Air Mineral.webp';
 
-import imgLokachino from '../assets/img/Lokachino.jpg';
-import imgMangoLokachino from '../assets/img/Manggo Lokachino.jpg';
-import imgBerryLokachino from '../assets/img/Berry Lokachino.jpg';
-import imgOrangeLokachino from '../assets/img/Orangecino.jpg';
-import imgFrenchPress from '../assets/img/French Press.jpg';
-import imgLokaV60 from '../assets/img/Loka V60.jpg';
+import imgLokachino from '../assets/img/Lokachino.webp';
+import imgMangoLokachino from '../assets/img/Manggo Lokachino.webp';
+import imgBerryLokachino from '../assets/img/Berry Lokachino.webp';
+import imgOrangeLokachino from '../assets/img/Orangecino.webp';
+import imgFrenchPress from '../assets/img/French Press.webp';
+import imgLokaV60 from '../assets/img/Loka V60.webp';
 
-import imgBoardGame from '../assets/img/BoardGame.jpg';
-import imgBoardGame2 from '../assets/img/BoardGame2.jpg';
+import imgBoardGame from '../assets/img/BoardGame.webp';
+import imgBoardGame2 from '../assets/img/BoardGame2.webp';
 
 export const FOOD_ITEMS = [
   {
     id: 'f1',
-    name: 'Bakso ChezNous',
-    price: 25000,
+    name: MENU_CATALOG.f1.name,
+    price: MENU_CATALOG.f1.price,
     category: 'food',
     description: 'Bakso sapi premium dengan kuah kaldu spesial, mie, tahu, dan topping pilihan khas ChezNous.',
     tag: 'Best Seller',
@@ -42,8 +43,8 @@ export const FOOD_ITEMS = [
   },
   {
     id: 'f2',
-    name: 'Nasi Goreng ChezNous',
-    price: 28000,
+    name: MENU_CATALOG.f2.name,
+    price: MENU_CATALOG.f2.price,
     category: 'food',
     description: 'Nasi goreng special recipe khas ChezNous dengan telur ceplok, acar, dan kerupuk renyah.',
     tag: "Chef's Pick",
@@ -52,8 +53,8 @@ export const FOOD_ITEMS = [
   },
   {
     id: 'f3',
-    name: 'Mix Platter',
-    price: 20000,
+    name: MENU_CATALOG.f3.name,
+    price: MENU_CATALOG.f3.price,
     category: 'food',
     description: 'Kombinasi berbagai camilan gorengan pilihan: tahu, tempe, pisang, dan lainnya.',
     tag: 'Sharing',
@@ -61,8 +62,8 @@ export const FOOD_ITEMS = [
   },
   {
     id: 'f4',
-    name: 'Seblak Ala ChezNous',
-    price: 25000,
+    name: MENU_CATALOG.f4.name,
+    price: MENU_CATALOG.f4.price,
     category: 'food',
     description: 'Seblak khas Bandung dengan level pedas pilihan, kerupuk kenyal, telur, dan topping sosis.',
     tag: 'Spicy 🌶',
@@ -70,24 +71,24 @@ export const FOOD_ITEMS = [
   },
   {
     id: 'f5',
-    name: 'Mie Nyemek ChezNous',
-    price: 25000,
+    name: MENU_CATALOG.f5.name,
+    price: MENU_CATALOG.f5.price,
     category: 'food',
     description: 'Mie kuah kental semi-kering dengan bumbu rempah yang kaya, bakso, dan sayuran segar.',
     image: imgMieNyemek,
   },
   {
     id: 'f6',
-    name: 'Pisang Goreng Sambal',
-    price: 25000,
+    name: MENU_CATALOG.f6.name,
+    price: MENU_CATALOG.f6.price,
     category: 'food',
     description: 'Pisang kepok goreng crispy dengan sambal matah khas Loka yang segar dan pedas.',
     image: imgPisang,
   },
   {
     id: 'f7',
-    name: 'Mie Instan ChezNous',
-    price: 18000,
+    name: MENU_CATALOG.f7.name,
+    price: MENU_CATALOG.f7.price,
     category: 'food',
     description: 'Mie instan dimasak ala ChezNous dengan tambahan telur, sayur, dan sambal spesial.',
     tag: 'Hemat',
@@ -98,8 +99,8 @@ export const FOOD_ITEMS = [
 export const DRINK_NON_COFFEE = [
   {
     id: 'd1',
-    name: 'Juice Alpukat',
-    price: 25000,
+    name: MENU_CATALOG.d1.name,
+    price: MENU_CATALOG.d1.price,
     category: 'non-coffee',
     description: 'Alpukat segar blended dengan susu, cokelat meses, dan sedikit kental manis.',
     tag: 'Favorit',
@@ -109,32 +110,32 @@ export const DRINK_NON_COFFEE = [
   },
   {
     id: 'd2',
-    name: 'ChezNouscitrus',
-    price: 15000,
+    name: MENU_CATALOG.d2.name,
+    price: MENU_CATALOG.d2.price,
     category: 'non-coffee',
     description: 'Minuman segar perpaduan lemon, jeruk nipis, dan soda dengan sejumput mint.',
     image: imgLokacitrus,
   },
   {
     id: 'd3',
-    name: 'ChezNousmilk',
-    price: 18000,
+    name: MENU_CATALOG.d3.name,
+    price: MENU_CATALOG.d3.price,
     category: 'non-coffee',
     description: 'Fresh milk khas ChezNous dengan pilihan rasa original, cokelat, atau strawberry.',
     image: imgLokamilk,
   },
   {
     id: 'd4',
-    name: 'ChezNous Orange',
-    price: 20000,
+    name: MENU_CATALOG.d4.name,
+    price: MENU_CATALOG.d4.price,
     category: 'non-coffee',
     description: 'Jeruk peras segar dicampur madu dan soda, menyegarkan selama main game.',
     image: imgLokaOrange,
   },
   {
     id: 'd5',
-    name: 'Air Mineral',
-    price: 7000,
+    name: MENU_CATALOG.d5.name,
+    price: MENU_CATALOG.d5.price,
     category: 'non-coffee',
     description: 'Air mineral dingin segar.',
     image: imgAirMineral,
@@ -144,8 +145,8 @@ export const DRINK_NON_COFFEE = [
 export const DRINK_COFFEE = [
   {
     id: 'c1',
-    name: 'ChezNouschino',
-    price: 21000,
+    name: MENU_CATALOG.c1.name,
+    price: MENU_CATALOG.c1.price,
     category: 'coffee',
     description: 'Cappuccino khas ChezNous dengan crema espresso sempurna dan latte art istimewa.',
     tag: 'Signature',
@@ -155,40 +156,40 @@ export const DRINK_COFFEE = [
   },
   {
     id: 'c2',
-    name: 'Mango ChezNouschino',
-    price: 22000,
+    name: MENU_CATALOG.c2.name,
+    price: MENU_CATALOG.c2.price,
     category: 'coffee',
     description: 'Perpaduan unik espresso, susu, dan mango segar — manis dengan sentuhan kopi.',
     image: imgMangoLokachino,
   },
   {
     id: 'c3',
-    name: 'Berry ChezNouschino',
-    price: 22000,
+    name: MENU_CATALOG.c3.name,
+    price: MENU_CATALOG.c3.price,
     category: 'coffee',
     description: 'Espresso segar dengan berry mix puree, susu, dan foam lembut nan menawan.',
     image: imgBerryLokachino,
   },
   {
     id: 'c4',
-    name: 'Orange ChezNouschino',
-    price: 25000,
+    name: MENU_CATALOG.c4.name,
+    price: MENU_CATALOG.c4.price,
     category: 'coffee',
     description: 'Espresso dengan jeruk segar, soda, dan twist oranye yang refreshing.',
     image: imgOrangeLokachino,
   },
   {
     id: 'c5',
-    name: 'French Press',
-    price: 25000,
+    name: MENU_CATALOG.c5.name,
+    price: MENU_CATALOG.c5.price,
     category: 'coffee',
     description: 'Kopi French Press dengan biji kopi pilihan yang diseduh dengan sempurna.',
     image: imgFrenchPress,
   },
   {
     id: 'c6',
-    name: 'ChezNous V60',
-    price: 35000,
+    name: MENU_CATALOG.c6.name,
+    price: MENU_CATALOG.c6.price,
     category: 'coffee',
     description: 'Pour-over V60 manual brew dengan single origin beans, bright & complex flavor.',
     tag: 'Premium',
@@ -199,8 +200,8 @@ export const DRINK_COFFEE = [
 export const PLAY_PACKAGES = [
   {
     id: 'p1',
-    name: 'Main Per Jam',
-    price: 12000,
+    name: MENU_CATALOG.p1.name,
+    price: MENU_CATALOG.p1.price,
     category: 'play',
     description: 'Akses main semua koleksi boardgame selama 1 jam. Cocok untuk sesi singkat bersama teman.',
     icon: 'Clock',
@@ -209,8 +210,8 @@ export const PLAY_PACKAGES = [
   },
   {
     id: 'p2',
-    name: 'All Day Play',
-    price: 35000,
+    name: MENU_CATALOG.p2.name,
+    price: MENU_CATALOG.p2.price,
     category: 'play',
     description: 'Bermain sepuasnya seharian penuh! Akses ke 200+ judul boardgame mulai buka hingga tutup.',
     tag: 'Best Value',
@@ -228,6 +229,16 @@ export const ALL_MENU = [
   ...DRINK_COFFEE,
   ...PLAY_PACKAGES,
 ];
+
+export function applyCatalogOverrides(items, overrides = [], { includeInactive = false } = {}) {
+  const overrideMap = new Map(overrides.map(item => [item.id, item]))
+  const baseIds = new Set(items.map(item => item.id))
+  const merged = [
+    ...items.map(item => ({ ...item, ...overrideMap.get(item.id) })),
+    ...overrides.filter(item => !baseIds.has(item.id)),
+  ]
+  return includeInactive ? merged : merged.filter(item => item.isActive !== false)
+}
 
 export const BOARDGAMES = [
   { id: 'bg1', name: 'Catan', players: '3–4', duration: '90 min', difficulty: 'Medium', category: 'Strategy' },

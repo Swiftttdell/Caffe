@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight, Dice6, Coffee, UtensilsCrossed, Star,
   Clock, Users, Gamepad2, Sparkles, ChevronDown, Store, Dices, Target, Trophy
 } from 'lucide-react'
-import { FOOD_ITEMS, DRINK_COFFEE, PLAY_PACKAGES, formatPrice } from '../data/menuData'
+import { applyCatalogOverrides, FOOD_ITEMS, DRINK_COFFEE, PLAY_PACKAGES, formatPrice } from '../data/menuData'
+import { getCatalogOverrides } from '../data/bookingStore'
 import './Home.css'
 
 function useReveal() {
@@ -56,6 +57,18 @@ export default function Home() {
   useReveal()
   const navigate = useNavigate()
   const heroRef = useRef(null)
+  const [featuredFood, setFeaturedFood] = useState(FEATURED_FOOD)
+  const [featuredDrinks, setFeaturedDrinks] = useState(FEATURED_DRINK)
+
+  useEffect(() => {
+    getCatalogOverrides()
+      .then(({ menu }) => {
+        const items = applyCatalogOverrides([...FOOD_ITEMS, ...DRINK_COFFEE], menu)
+        setFeaturedFood(items.filter(item => item.category === 'food').slice(0, 3))
+        setFeaturedDrinks(items.filter(item => item.category === 'coffee').slice(0, 3))
+      })
+      .catch(error => console.error('Katalog beranda tidak dapat diperbarui:', error))
+  }, [])
 
   useEffect(() => {
     const onScroll = () => {
@@ -155,7 +168,7 @@ export default function Home() {
           </div>
 
           <div className="menu-preview-grid">
-            {FEATURED_FOOD.map((item, i) => (
+            {featuredFood.map((item, i) => (
               <div key={item.id} className={`menu-preview-card glass-card reveal delay-${i + 1}`}>
                 <div className="menu-preview-card__visual">
                   <img src={item.image} alt={item.name} className="menu-preview-card__image" />
@@ -188,7 +201,7 @@ export default function Home() {
             <h2 className="section-title">Kopi &amp; Minuman <span className="gradient-text">Khas ChezNous</span></h2>
             <p>Dari ChezNous klasik hingga V60 single origin — setiap tegukan menemani petualangan boardgame kamu.</p>
             <ul className="home-coffee__list">
-              {FEATURED_DRINK.map(d => (
+              {featuredDrinks.map(d => (
                 <li key={d.id} className="home-coffee__list-item">
                   <div className="home-coffee__list-visual">
                     <img src={d.image} alt={d.name} className="home-coffee__list-image" />

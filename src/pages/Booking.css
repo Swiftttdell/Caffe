@@ -1,7 +1,7 @@
 /* ============ BOOKING PAGE ============ */
 .booking-header {
   position: relative;
-  padding: var(--space-3xl) 0 var(--space-2xl);
+  padding: clamp(2.5rem, 6vw, 3.5rem) 0 2rem;
   overflow: hidden;
 }
 .booking-header__bg {
@@ -17,8 +17,9 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
 }
+.booking-header__content h1 { font-size: clamp(1.75rem, 4vw, 3rem); }
 .booking-header__content p { max-width: 500px; }
 
 .booking-body {
@@ -201,16 +202,6 @@
 .booking-detail-row:last-child { border-bottom: none; }
 .booking-detail-row span   { color: var(--clr-text-muted); }
 .booking-detail-row strong { color: var(--clr-text); text-align: right; max-width: 60%; }
-
-.booking-success-note {
-  padding: var(--space-md) var(--space-lg);
-  background: rgba(82,183,136,0.08);
-  border: 1px solid rgba(82,183,136,0.2);
-  border-radius: var(--radius-md);
-  width: 100%;
-}
-.booking-success-note p { font-size: 0.875rem; color: var(--clr-text-muted); }
-.booking-success-note strong { color: var(--clr-text); }
 
 /* Responsive */
 @media (max-width: 1000px) {

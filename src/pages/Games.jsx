@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { BOARDGAMES } from '../data/menuData'
+import { applyCatalogOverrides, BOARDGAMES } from '../data/menuData'
+import { getCatalogOverrides } from '../data/bookingStore'
 import { Search, Users, Clock, Zap } from 'lucide-react'
 import './Games.css'
 
@@ -7,12 +8,19 @@ const CATEGORIES = ['Semua', 'Strategy', 'Family', 'Party', 'Cooperative', 'Card
 const DIFFICULTY_COLOR = { Easy: '#52b788', Medium: '#c8963e', Hard: '#f87171' }
 
 export default function Games() {
+  const [games, setGames] = useState(BOARDGAMES)
   const [search,   setSearch]   = useState('')
   const [category, setCategory] = useState('Semua')
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
 
-  const filtered = BOARDGAMES.filter(g => {
+  useEffect(() => {
+    getCatalogOverrides()
+      .then(({ games: overrides }) => setGames(applyCatalogOverrides(BOARDGAMES, overrides)))
+      .catch(error => console.error('Katalog boardgame tidak dapat diperbarui:', error))
+  }, [])
+
+  const filtered = games.filter(g => {
     const matchCat    = category === 'Semua' || g.category === category
     const matchSearch = g.name.toLowerCase().includes(search.toLowerCase())
     return matchCat && matchSearch

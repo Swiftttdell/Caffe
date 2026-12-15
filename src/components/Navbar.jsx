@@ -5,7 +5,7 @@ import { useCart } from '../context/CartContext';
 import './Navbar.css';
 
 export default function Navbar() {
-  const { totalItems, toggleCart } = useCart();
+  const { totalItems } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -81,8 +81,8 @@ export default function Navbar() {
             <button
               id="cart-btn"
               className="navbar__cart-btn btn btn-ghost btn-sm"
-              onClick={toggleCart}
-              aria-label="Open cart"
+              onClick={() => navigate('/checkout')}
+              aria-label="Lihat keranjang"
             >
               <ShoppingCart size={18} />
               <span className="navbar__cart-text">Pesanan</span>
@@ -129,7 +129,7 @@ export default function Navbar() {
           <div className="navbar__mobile-actions">
             <button
               className="btn btn-ghost"
-              onClick={() => { toggleCart(); setMenuOpen(false); }}
+              onClick={() => { navigate('/checkout'); setMenuOpen(false); }}
             >
               <ShoppingCart size={18} />
               Keranjang {totalItems > 0 && <span className="badge">{totalItems}</span>}

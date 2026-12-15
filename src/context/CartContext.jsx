@@ -9,7 +9,6 @@ const CartContext = createContext(null);
 const initialState = {
   items: [],
   isOpen: false,
-  orderNote: '',
 };
 
 function cartReducer(state, action) {
@@ -47,8 +46,6 @@ function cartReducer(state, action) {
       return { ...state, isOpen: true };
     case 'CLOSE_CART':
       return { ...state, isOpen: false };
-    case 'SET_NOTE':
-      return { ...state, orderNote: action.payload };
     default:
       return state;
   }
@@ -60,20 +57,17 @@ export function CartProvider({ children }) {
   const totalItems  = state.items.reduce((sum, i) => sum + i.qty, 0);
   const totalPrice  = state.items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
-  const addItem    = (item) => { dispatch({ type: 'ADD_ITEM', payload: item }); dispatch({ type: 'OPEN_CART' }); };
+  const addItem    = (item) => dispatch({ type: 'ADD_ITEM', payload: item });
   const removeItem = (id)   => dispatch({ type: 'REMOVE_ITEM', payload: id });
   const updateQty  = (id, qty) => dispatch({ type: 'UPDATE_QTY', payload: { id, qty } });
   const clearCart  = ()     => dispatch({ type: 'CLEAR_CART' });
   const toggleCart = ()     => dispatch({ type: 'TOGGLE_CART' });
   const openCart   = ()     => dispatch({ type: 'OPEN_CART' });
   const closeCart  = ()     => dispatch({ type: 'CLOSE_CART' });
-  const setNote    = (note) => dispatch({ type: 'SET_NOTE', payload: note });
-
   return (
     <CartContext.Provider value={{
       items: state.items,
       isOpen: state.isOpen,
-      orderNote: state.orderNote,
       totalItems,
       totalPrice,
       addItem,
@@ -83,7 +77,6 @@ export function CartProvider({ children }) {
       toggleCart,
       openCart,
       closeCart,
-      setNote,
     }}>
       {children}
     </CartContext.Provider>

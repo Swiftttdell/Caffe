@@ -160,6 +160,14 @@
   border-top: 1px solid var(--clr-border, rgba(255, 255, 255, 0.1));
 }
 
+.navbar__mobile-actions .btn-primary {
+  width: min(100%, 160px);
+  min-height: 38px;
+  align-self: center;
+  padding: 0.5rem 0.75rem;
+  font-size: clamp(0.75rem, 3.4vw, 0.82rem);
+}
+
 /* Spacer untuk fixed navbar */
 .navbar__spacer {
   height: var(--nav-h, 70px);
